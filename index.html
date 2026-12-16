@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volt Airways — Fly Faster. Fly Electric.</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #efe5df;
+      --bg-soft: #f8f3f0;
+      --surface: #ffffff;
+      --text-brown: #4a3228;
+      --text-muted: #785c50;
+      --accent: #321e16;
+      --gold: #c68b59;
+      --border: rgba(74, 50, 40, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-brown);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 6%;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-brown);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.75rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-brown);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(28, 17, 12, 0.58), rgba(28, 17, 12, 0.65)),
+                  url('https://unsplash.com') center/cover no-repeat;
+      color: #ffffff;
+      text-align: center;
+      padding: 5.5rem 1.5rem 4.5rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      max-width: 620px;
+      margin: 0 auto 2.25rem;
+      opacity: 0.94;
+    }
+
+    /* Interactive Booking Widget */
+    .booking-card {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 1.5rem;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(24, 14, 10, 0.28);
+      color: var(--text-brown);
+      text-align: left;
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d5c5bc;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-brown);
+      background: var(--bg-soft);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.82rem 1.2rem;
+      background-color: var(--text-brown);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background-color: var(--accent); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Live Boarding Pass Output */
+    #ticket-area {
+      display: none;
+      max-width: 980px;
+      margin: 1.5rem auto 0;
+      background: var(--bg-soft);
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 1.5rem 2rem;
+      color: var(--text-brown);
+      text-align: left;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .ticket-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+    }
+
+    .ticket-tag {
+      background: var(--text-brown);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .ticket-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+
+    .ticket-item span {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .ticket-item strong {
+      font-size: 1.05rem;
+      color: var(--text-brown);
+    }
+
+    /* Sections */
+    .container {
+      max-width: 1140px;
+      margin: 4.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 2.75rem;
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.35rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Destination Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 2.25rem;
+    }
+
+    .dest-card {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dest-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 30px rgba(74, 50, 40, 0.12);
+    }
+
+    .dest-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dest-body {
+      padding: 1.4rem;
+      text-align: center;
+    }
+
+    .dest-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .dest-body p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-outline {
+      display: inline-block;
+      padding: 0.5rem 1.15rem;
+      border: 1px solid var(--text-brown);
+      color: var(--text-brown);
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: var(--text-brown);
+      color: #fff;
+    }
+
+    /* Fleet Showcase */
+    .fleet-band {
+      background-color: var(--bg-soft);
+      padding: 4.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fleet-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .fleet-card {
+      background: var(--surface);
+      padding: 1.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .fleet-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .specs {
+      list-style: none;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .specs li { margin-bottom: 0.35rem; }
+
+    /* Rewards Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 1rem 1.25rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--text-brown);
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--text-brown);
+      color: #efe5df;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    footer p { opacity: 0.85; font-size: 0.9rem; margin-top: 0.4rem; }
+
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav>
+    <a href="#" class="brand">Volt Airways</a>
+    <ul class="nav-links">
+      <li><a href="#destinations">Destinations</a></li>
+      <li><a href="#fleet">Our Fleet</a></li>
+      <li><a href="#rewards">Volt Rewards</a></li>
+      <li><a href="#book">Book Flight</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero & Live Flight Search -->
+  <header class="hero" id="book">
+    <div class="hero-badge">100% Zero-Emission Electric Aviation</div>
+    <h1>Powering Your Next Journey</h1>
+    <p>Fly Faster. Fly Electric. Direct long-haul routes across Australia, the Middle East, Africa, and Europe.</p>
+
+    <div class="booking-card">
+      <form class="booking-grid" onsubmit="generateTicket(event)">
+        <div class="field">
+          <label for="passenger">Passenger Name</label>
+          <input type="text" id="passenger" placeholder="e.g. Alex Mercer" required />
+        </div>
+        <div class="field">
+          <label for="from">Departure Hub</label>
+          <select id="from" required>
+            <option value="Brisbane (BNE)">Brisbane, Australia (BNE)</option>
+            <option value="Sydney (SYD)">Sydney, Australia (SYD)</option>
+            <option value="London (LHR)">London, UK (LHR)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="to">Destination</label>
+          <select id="to" required>
+            <option value="Riyadh — Beast Land (RUH)|620">Riyadh, Saudi Arabia (Beast Games)</option>
+            <option value="Sydney (SYD)|480">Sydney, Australia</option>
+            <option value="Doha (DOH)|590">Doha, Qatar</option>
+            <option value="Cairo (CAI)|640">Cairo, Egypt</option>
+            <option value="Lagos (LOS)|690">Lagos, Nigeria</option>
+            <option value="London (LHR)|780">London, United Kingdom</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cabin">Cabin Class</label>
+          <select id="cabin" required>
+            <option value="Electric Economy|1">Electric Economy</option>
+            <option value="Volt Plus|1.4">Volt Plus (+40%)</option>
+            <option value="Volt First Suite|2.2">Volt First Suite</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Departure Date</label>
+          <input type="date" id="date" required />
+        </div>
+
+        <div class="field">
+          <button type="submit" class="btn-primary">Issue Boarding Pass</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Instant Boarding Pass Output -->
+    <div id="ticket-area">
+      <div class="ticket-header">
+        <h3>Volt Airways — Confirmed E-Ticket</h3>
+        <span class="ticket-tag" id="t-code">FLT VA-804</span>
+      </div>
+      <div class="ticket-details">
+        <div class="ticket-item">
+          <span>Passenger</span>
+          <strong id="t-name">—</strong>
+        </div>
+        <div class="ticket-item">
+          <span>Route</span>
+          <strong id="t-route">—</strong>
+        </div>
+        <div class="ticket-item">
+          <span>Date &amp; Gate</span>
+          <strong id="t-date">—</strong>
+        </div>
+        <div class="ticket-item">
+          <span>Cabin &amp; Seat</span>
+          <strong id="t-seat">—</strong>
+        </div>
+        <div class="ticket-item">
+          <span>Total Fare</span>
+          <strong id="t-price">—</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Destinations Section -->
+  <section class="container" id="destinations">
+    <div class="section-header">
+      <h2>Featured Global Destinations</h2>
+      <p>Select any destination below to pre-fill your electric flight booking.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="Sydney Opera House" />
+        <div class="dest-body">
+          <h3>Sydney, Australia</h3>
+          <p>Direct electric flights • From $480</p>
+          <button class="btn-outline" onclick="selectRoute('Sydney (SYD)|480')">Select Route</button>
+        </div>
+      </div>
+
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="Riyadh Skyline" />
+        <div class="dest-body">
+          <h3>Riyadh, Saudi Arabia</h3>
+          <p>Home of Beast Games &amp; Beast Land • From $620</p>
+          <button class="btn-outline" onclick="selectRoute('Riyadh — Beast Land (RUH)|620')">Select Route</button>
+        </div>
+      </div>
+
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="Doha Skyline" />
+        <div class="dest-body">
+          <h3>Doha, Qatar</h3>
+          <p>Daily hub connections • From $590</p>
+          <button class="btn-outline" onclick="selectRoute('Doha (DOH)|590')">Select Route</button>
+        </div>
+      </div>
+
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="Pyramids of Giza" />
+        <div class="dest-body">
+          <h3>Cairo, Egypt</h3>
+          <p>Non-stop Volt Fleet • From $640</p>
+          <button class="btn-outline" onclick="selectRoute('Cairo (CAI)|640')">Select Route</button>
+        </div>
+      </div>
+
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="Lagos Skyline" />
+        <div class="dest-body">
+          <h3>Lagos, Nigeria</h3>
+          <p>Direct service • From $690</p>
+          <button class="btn-outline" onclick="selectRoute('Lagos (LOS)|690')">Select Route</button>
+        </div>
+      </div>
+
+      <div class="dest-card">
+        <img src="https://unsplash.com" alt="London Tower Bridge" />
+        <div class="dest-body">
+          <h3>London, United Kingdom</h3>
+          <p>Flagship route • From $780</p>
+          <button class="btn-outline" onclick="selectRoute('London (LHR)|780')">Select Route</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fleet Showcase -->
+  <section class="fleet-band" id="fleet">
+    <div class="fleet-inner">
+      <div class="section-header">
+        <h2>Our Next-Gen Electric Fleet</h2>
+        <p>Engineered for whisper-quiet cabins, rapid solar-cell charging, and zero carbon emissions.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="fleet-card">
+          <h3>Volt V-100 Regional</h3>
+          <p>Built for rapid domestic hops across Australia and regional hubs.</p>
+          <ul class="specs">
+            <li><strong>Range:</strong> 2,400 km</li>
+            <li><strong>Cruise Speed:</strong> 790 km/h</li>
+            <li><strong>Capacity:</strong> 140 Passengers</li>
+          </ul>
+        </div>
+
+        <div class="fleet-card">
+          <h3>Volt V-400 Pulse</h3>
+          <p>Our medium-haul workhorse connecting Brisbane, Doha, and Cairo.</p>
+          <ul class="specs">
+            <li><strong>Range:</strong> 6,800 km</li>
+            <li><strong>Cruise Speed:</strong> 910 km/h</li>
+            <li><strong>Capacity:</strong> 240 Passengers</li>
+          </ul>
+        </div>
+
+        <div class="fleet-card">
+          <h3>Volt V-900 Dreamliner</h3>
+          <p>Flagship ultra-long-range jet flying direct to Riyadh and London.</p>
+          <ul class="specs">
+            <li><strong>Range:</strong> 14,500 km</li>
+            <li><strong>Cruise Speed:</strong> 965 km/h</li>
+            <li><strong>Capacity:</strong> 340 Passengers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Volt Rewards Table -->
+  <section class="container" id="rewards">
+    <div class="section-header">
+      <h2>Volt Rewards Loyalty Tiers</h2>
+      <p>Earn kilowatt-miles on every flight and redeem them for Beast Land VIP passes or cabin upgrades.</p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tier Status</th>
+          <th>Annual Kilowatt-Miles</th>
+          <th>Lounge &amp; Baggage Perks</th>
+          <th>Bonus Earn Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Volt Spark</strong></td>
+          <td>0 – 14,999 kW</td>
+          <td>Free high-speed Starlink Wi-Fi + 1 carry-on</td>
+          <td>1x Miles</td>
+        </tr>
+        <tr>
+          <td><strong>Volt Surge</strong></td>
+          <td>15,000 – 49,999 kW</td>
+          <td>Priority boarding + 2 checked bags + Lounge pass</td>
+          <td>1.5x Miles</td>
+        </tr>
+        <tr>
+          <td><strong>Volt Supernova</strong></td>
+          <td>50,000+ kW</td>
+          <td>Unlimited Global Lounges + Free First Suite upgrades</td>
+          <td>2.5x Miles</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="brand" style="color: #fff;">Volt Airways</div>
+    <p>Fly Faster. Fly Electric. • Fictional Airline Concept Built for Web</p>
+  </footer>
+
+  <script>
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('date').value = tomorrow.toISOString().split('T')[0];
+
+    function selectRoute(routeVal) {
+      document.getElementById('to').value = routeVal;
+      document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('passenger').focus();
+    }
+
+    function generateTicket(e) {
+      e.preventDefault();
+      const name = document.getElementById('passenger').value.trim();
+      const from = document.getElementById('from').value;
+      const [to, basePrice] = document.getElementById('to').value.split('|');
+      const [cabin, multiplier] = document.getElementById('cabin').value.split('|');
+      const date = document.getElementById('date').value;
+
+      const total = Math.round(Number(basePrice) * Number(multiplier));
+      const flightNum = 'VA-' + Math.floor(100 + Math.random() * 899);
+      const seatRow = Math.floor(1 + Math.random() * 28);
+      const seatLetter = ['A', 'C', 'D', 'F'][Math.floor(Math.random() * 4)];
+      const gate = 'G' + Math.floor(1 + Math.random() * 18);
+
+      document.getElementById('t-code').textContent = `FLT ${flightNum}`;
+      document.getElementById('t-name').textContent = name;
+      document.getElementById('t-route').textContent = `${from} → ${to}`;
+      document.getElementById('t-date').textContent = `${date} • Gate ${gate}`;
+      document.getElementById('t-seat').textContent = `${cabin} (${seatRow}${seatLetter})`;
+      document.getElementById('t-price').textContent = `$${total} AUD`;
+
+      document.getElementById('ticket-area').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
